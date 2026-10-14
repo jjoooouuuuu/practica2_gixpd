@@ -35,7 +35,7 @@ spec:
               memory: 256Mi
           readinessProbe:
             httpGet:
-              path: /model?minutes=5
+              path: /model?hours=5
               port: 8000
             initialDelaySeconds: 5
             periodSeconds: 10
