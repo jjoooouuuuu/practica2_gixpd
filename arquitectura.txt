@@ -1,0 +1,29 @@
+ARQUITECTURA - Practica 2 GIxPD (Docker + Kubernetes)
+
+  ConfigMap "model-config"
+  MODEL_PATH=/model/model.npy
+        |                      |
+        | (variable d'entorn)  | (variable d'entorn)
+        v                      v
+  Job "model-train"        Deployment "model-server" (3 pods: Flask + gunicorn)
+  imatge model-train       imatge model-server
+        |                      ^
+        | escriu               | llegeix (nomes lectura)
+        v                      |
+  +--------------------------------+
+  | PVC "model-pvc" (500Mi, RWO)   |  <- el model viu aqui, no als pods
+  | fitxer: /model/model.npy       |
+  +--------------------------------+
+                                 ^
+                                 | selector: app=model-server
+                          Service "model-server" (ClusterIP, 8000)
+                                 ^
+                                 | kubectl port-forward service/model-server 8000:8000
+                          curl "localhost:8000/model?hours=5"
+
+IDEES CLAU
+- El pod del Job desapareix quan acaba; el volum (PVC) continua.
+- Els 3 pods del Deployment munten la mateixa claim i hi troben el model.
+- El Deployment (via ReplicaSet) mante sempre 3 pods.
+- Readiness /model?hours=5: nomes rep transit si pot servir el model.
+- Liveness /: nomes comprova que el proces esta viu.
